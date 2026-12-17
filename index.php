@@ -9,6 +9,12 @@ $blogDescription = "A blog about nothing";  // Blog description for SEO
 $blogStyle = "style.css";   // CSS file for styling
 $blogFavicon = "favicon.ico"; // Path to favicon
 $parsedown = new Parsedown();
+$parsedown->setSafeMode(true); // raw HTML in posts is escaped, not rendered
+
+// Security headers
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: SAMEORIGIN');
+header('Referrer-Policy: strict-origin-when-cross-origin');
 
 // Security measures
 if (!is_dir($postsDir)) mkdir($postsDir, 0755);
@@ -178,7 +184,7 @@ if ($totalPages > 0) {
         <?php else: ?>
             <?php foreach ($posts as $post): ?>
                 <div class="post">
-                    <div class="post-title"><h2><a href="?post=<?= $post['slug'] ?>"><?= htmlspecialchars($post['title']) ?></a></h2></div>
+                    <div class="post-title"><h2><a href="?post=<?= urlencode($post['slug']) ?>"><?= htmlspecialchars($post['title']) ?></a></h2></div>
                     <div class="date"><?= $post['date'] ?></div>
                     <div class="post-content">
     <?php
@@ -189,7 +195,7 @@ if ($totalPages > 0) {
         echo $parsedown->text($excerpt);
     ?>
     <?php if (strpos($content, '<!--more-->')): ?>
-        <a href="?post=<?= $post['slug'] ?>">Read More</a>
+        <a href="?post=<?= urlencode($post['slug']) ?>">Read More</a>
     <?php endif; ?>
 </div>
                 </div>
