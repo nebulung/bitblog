@@ -1,9 +1,9 @@
 <?php
-require_once 'Parsedown.php';
+require_once __DIR__ . '/Parsedown.php';
 
 // Configuration
 $postsPerPage = 5;          // Number of posts per page
-$postsDir = 'posts/';       // Directory to store markdown posts
+$postsDir = __DIR__ . '/posts/';       // Directory to store markdown posts
 $blogName = "Road to Ruin";  // Name of your blog
 $blogDescription = "A blog about nothing";  // Blog description for SEO
 $blogStyle = "style.css";   // CSS file for styling
@@ -11,14 +11,13 @@ $blogFavicon = "favicon.ico"; // Path to favicon
 $parsedown = new Parsedown();
 $parsedown->setSafeMode(true); // raw HTML in posts is escaped, not rendered
 
-// Security headers
+// Security headers. The nonce permits only this page's inline search script.
+$cspNonce = base64_encode(random_bytes(16));
+header("Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; img-src 'self' https: data:; object-src 'none'; script-src 'nonce-{$cspNonce}'; style-src 'self'");
+header('Permissions-Policy: camera=(), geolocation=(), microphone=()');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: SAMEORIGIN');
 header('Referrer-Policy: strict-origin-when-cross-origin');
-
-// Security measures
-if (!is_dir($postsDir)) mkdir($postsDir, 0755);
-if (!file_exists($postsDir.'index.html')) file_put_contents($postsDir.'index.html', '');
 
 function getPosts() {
     global $postsDir;
@@ -49,10 +48,15 @@ function getPosts() {
             continue;
         }
         
+        $timestamp = strtotime($frontMatter['date']);
+        if ($timestamp === false) {
+            continue;
+        }
+
         $posts[] = [
             'title' => $frontMatter['title'],
-            'date' => date('F j, Y', strtotime($frontMatter['date'])),
-            'timestamp' => strtotime($frontMatter['date']),
+            'date' => date('F j, Y', $timestamp),
+            'timestamp' => $timestamp,
             'content' => $content,
             'slug' => $slug
         ];
@@ -68,9 +72,15 @@ function getPosts() {
 
 
 // Handle current page
-$page = isset($_GET['page']) ? max(1, intval($_GET['page'])) : 1;
-$searchQuery = isset($_GET['s']) ? trim($_GET['s']) : null;
-$selectedPost = isset($_GET['post']) ? basename($_GET['post']) : null;
+$page = isset($_GET['page']) && is_string($_GET['page'])
+    ? max(1, intval($_GET['page']))
+    : 1;
+$searchQuery = isset($_GET['s']) && is_string($_GET['s'])
+    ? trim(substr($_GET['s'], 0, 200))
+    : null;
+$selectedPost = isset($_GET['post']) && is_string($_GET['post'])
+    ? basename($_GET['post'])
+    : null;
 
 // Get posts or search results
 $allPosts = getPosts();
@@ -88,7 +98,8 @@ if ($searchQuery) {
 // Pagination
 // Pagination
 $totalPosts = count($allPosts);
-$totalPages = ceil($totalPosts / $postsPerPage);
+$totalPages = max(1, (int) ceil($totalPosts / $postsPerPage));
+$page = min($page, $totalPages);
 $posts = array_slice($allPosts, ($page-1)*$postsPerPage, $postsPerPage);
 
 $currentPage = $page;
@@ -144,15 +155,15 @@ if ($totalPages > 0) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="<?= htmlspecialchars($blogDescription) ?>">
-    <title><?= htmlspecialchars($blogName) ?></title>
-    <link rel="stylesheet" href="<?= htmlspecialchars($blogStyle) ?>">
-    <link rel="icon" href="<?= htmlspecialchars($blogFavicon) ?>" type="image/x-icon">
+    <meta name="description" content="<?= htmlspecialchars($blogDescription, ENT_QUOTES, 'UTF-8') ?>">
+    <title><?= htmlspecialchars($blogName, ENT_QUOTES, 'UTF-8') ?></title>
+    <link rel="stylesheet" href="<?= htmlspecialchars($blogStyle, ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="icon" href="<?= htmlspecialchars($blogFavicon, ENT_QUOTES, 'UTF-8') ?>" type="image/x-icon">
 </head>
 <body>
     <div class="container">
         <header>
-         <h1 class="site-title"><a href="/"><?= htmlspecialchars($blogName) ?></a></h1>
+         <h1 class="site-title"><a href="/"><?= htmlspecialchars($blogName, ENT_QUOTES, 'UTF-8') ?></a></h1>
          <img src="https://i.imgur.com/fVSfqAV.png" alt="User Avatar" class="user-avatar">
          <nav class="menu-items">
             <a href="/">Home</a>
@@ -162,7 +173,7 @@ if ($totalPages > 0) {
             <div class="search-container">
                 <form action="" method="get">
                     <input type="text" name="s" class="search-input" placeholder="Search posts..." 
-                           value="<?= htmlspecialchars($searchQuery ?? '') ?>">
+                           value="<?= htmlspecialchars($searchQuery ?? '', ENT_QUOTES, 'UTF-8') ?>">
                 </form>
             </div>
         </nav>
@@ -172,7 +183,7 @@ if ($totalPages > 0) {
             <?php foreach ($allPosts as $post): ?>
                 <?php if ($post['slug'] === $selectedPost): ?>
                     <div class="post">
-                        <div class="post-title"><h2><?= htmlspecialchars($post['title']) ?></h2></div>
+                        <div class="post-title"><h2><?= htmlspecialchars($post['title'], ENT_QUOTES, 'UTF-8') ?></h2></div>
                         <div class="date"><?= $post['date'] ?></div>
                         <div class="post-content">
                             <?= $parsedown->text($post['content']) ?>
@@ -184,17 +195,17 @@ if ($totalPages > 0) {
         <?php else: ?>
             <?php foreach ($posts as $post): ?>
                 <div class="post">
-                    <div class="post-title"><h2><a href="?post=<?= urlencode($post['slug']) ?>"><?= htmlspecialchars($post['title']) ?></a></h2></div>
+                    <div class="post-title"><h2><a href="?post=<?= urlencode($post['slug']) ?>"><?= htmlspecialchars($post['title'], ENT_QUOTES, 'UTF-8') ?></a></h2></div>
                     <div class="date"><?= $post['date'] ?></div>
                     <div class="post-content">
     <?php
         $content = $post['content'];
-        $excerpt = strpos($content, '<!--more-->') 
+        $excerpt = strpos($content, '<!--more-->') !== false
             ? substr($content, 0, strpos($content, '<!--more-->'))
             : $content;
         echo $parsedown->text($excerpt);
     ?>
-    <?php if (strpos($content, '<!--more-->')): ?>
+    <?php if (strpos($content, '<!--more-->') !== false): ?>
         <a href="?post=<?= urlencode($post['slug']) ?>">Read More</a>
     <?php endif; ?>
 </div>
@@ -207,7 +218,7 @@ if ($totalPages > 0) {
             <span class="ellipsis">...</span>
         <?php else: ?>
             <a href="?page=<?= $p ?><?= $searchQuery ? '&s='.urlencode($searchQuery) : '' ?>" 
-               <?= $p == $currentPage ? 'style="color:#fff;"' : '' ?>>
+               <?= $p == $currentPage ? 'class="active" aria-current="page"' : '' ?>>
                 <?= $p ?>
             </a>
         <?php endif; ?>
@@ -216,10 +227,10 @@ if ($totalPages > 0) {
         <?php endif; ?>
 
         <footer>
-        <p>&copy; <?= date('Y') ?> <?= htmlspecialchars($blogName) ?>. All rights reserved.</p>
+        <p>&copy; <?= date('Y') ?> <?= htmlspecialchars($blogName, ENT_QUOTES, 'UTF-8') ?>. All rights reserved.</p>
         </footer>
     </div>
-    <script>
+    <script nonce="<?= htmlspecialchars($cspNonce, ENT_QUOTES, 'UTF-8') ?>">
         const searchToggle = document.getElementById('search-toggle');
         const searchContainer = document.querySelector('.search-container');
         const searchInput = document.querySelector('.search-input');
