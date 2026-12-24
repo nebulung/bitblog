@@ -1,0 +1,38 @@
+/* Midnight — neutral dark, sans-serif, easy on the eyes */
+:root{
+  --bg:#14161a; --panel:#1b1e24; --panel2:#22262e; --line:#2c313a;
+  --text:#c9ced6; --muted:#8a919e; --heading:#eef1f5; --link:#7fb0d8;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;margin:0;line-height:1.65;font-size:16px}
+.container{max-width:680px;margin:0 auto;padding:32px 20px 48px}
+header{text-align:center;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:28px}
+.site-title{font-size:36px;font-weight:700;margin:0 0 8px}
+.site-title a{color:var(--heading);text-decoration:none}
+.user-avatar{width:72px;height:72px;border-radius:50%;border:2px solid var(--line)}
+.menu-items{margin-top:16px;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.menu-items a{color:var(--muted);text-decoration:none;margin:0 12px}
+.menu-items a:hover{color:var(--heading)}
+.search-container{display:none;margin-top:14px}
+.search-container.active{display:block}
+.search-input{background:var(--panel);border:1px solid var(--line);color:var(--heading);padding:8px 12px;width:260px;max-width:100%;border-radius:4px}
+.post{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:22px 26px;margin-bottom:22px}
+.post-title h2{margin:0 0 4px;font-size:25px}
+.post-title a{color:var(--heading);text-decoration:none}
+.post-title a:hover{color:var(--link)}
+.date{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.date a{color:var(--link);text-decoration:none}
+.post-content a{color:var(--link)}
+.post-content code{background:var(--panel2);padding:1px 5px;font-size:.9em;border-radius:3px}
+.post-content pre{background:var(--panel2);border:1px solid var(--line);padding:14px;overflow-x:auto;border-radius:4px}
+.post-content blockquote{border-left:3px solid var(--line);margin-left:0;padding-left:16px;color:var(--muted)}
+.post h3{color:var(--heading);font-size:16px}
+.post ul{list-style:none;padding-left:4px}
+.post li{margin:6px 0}
+.post li a{color:var(--text);text-decoration:none}
+.post li a:hover{color:var(--link)}
+.pagination{text-align:center;margin:26px 0}
+.pagination a{color:var(--muted);text-decoration:none;margin:0 4px;padding:4px 10px;border:1px solid var(--line);border-radius:4px}
+.pagination a.active{color:var(--heading);border-color:var(--link)}
+.pagination a:hover{color:var(--heading)}
+footer{text-align:center;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:18px;margin-top:30px}
