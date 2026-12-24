@@ -73,7 +73,10 @@ function getPosts() {
             'date' => date('F j, Y', $timestamp),
             'timestamp' => $timestamp,
             'content' => $content,
-            'slug' => $slug
+            'slug' => $slug,
+            'tags' => isset($frontMatter['tags'])
+                ? array_filter(array_map('trim', explode(',', $frontMatter['tags'])))
+                : []
         ];
     }
     
@@ -111,6 +114,32 @@ if ($searchQuery) {
         }
         return true;
     });
+}
+
+$selectedTag = isset($_GET['tag']) && is_string($_GET['tag'])
+    ? trim(substr($_GET['tag'], 0, 100)) : null;
+if ($selectedTag) {
+    $allPosts = array_values(array_filter($allPosts, function($post) use ($selectedTag) {
+        foreach ($post['tags'] as $t) {
+            if (strcasecmp($t, $selectedTag) === 0) return true;
+        }
+        return false;
+    }));
+}
+
+// Sitemap: ?sitemap
+if (isset($_GET['sitemap'])) {
+    $base = rtrim($blogUrl, '/');
+    header('Content-Type: application/xml; charset=UTF-8');
+    echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+    echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+    echo '<url><loc>' . htmlspecialchars($base . '/', ENT_XML1, 'UTF-8') . '</loc></url>';
+    foreach ($allPosts as $post) {
+        echo '<url><loc>' . htmlspecialchars($base . '/?post=' . urlencode($post['slug']), ENT_XML1, 'UTF-8') . '</loc>';
+        echo '<lastmod>' . date('Y-m-d', $post['timestamp']) . '</lastmod></url>';
+    }
+    echo '</urlset>';
+    exit;
 }
 
 // RSS feed: ?feed=rss
@@ -198,6 +227,17 @@ if ($totalPages > 0) {
     <meta name="description" content="<?= htmlspecialchars($blogDescription, ENT_QUOTES, 'UTF-8') ?>">
     <title><?= htmlspecialchars($blogName, ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="<?= htmlspecialchars($blogStyle, ENT_QUOTES, 'UTF-8') ?>">
+    <?php $ogTitle = $blogName; $ogDesc = $blogDescription; $ogUrl = rtrim($blogUrl, '/') . '/';
+    if ($selectedPost) { foreach ($allPosts as $p) { if ($p['slug'] === $selectedPost) {
+        $ogTitle = $p['title'] . ' — ' . $blogName;
+        $ogDesc = trim(substr(strip_tags($p['content']), 0, 160));
+        $ogUrl = rtrim($blogUrl, '/') . '/?post=' . urlencode($p['slug']);
+    } } } ?>
+    <link rel="canonical" href="<?= htmlspecialchars($ogUrl, ENT_QUOTES, 'UTF-8') ?>">
+    <meta property="og:title" content="<?= htmlspecialchars($ogTitle, ENT_QUOTES, 'UTF-8') ?>">
+    <meta property="og:description" content="<?= htmlspecialchars($ogDesc, ENT_QUOTES, 'UTF-8') ?>">
+    <meta property="og:type" content="<?= $selectedPost ? 'article' : 'website' ?>">
+    <meta property="og:url" content="<?= htmlspecialchars($ogUrl, ENT_QUOTES, 'UTF-8') ?>">
     <link rel="alternate" type="application/rss+xml" title="<?= htmlspecialchars($blogName, ENT_QUOTES, 'UTF-8') ?>" href="?feed=rss">
     <link rel="icon" href="<?= htmlspecialchars($blogFavicon, ENT_QUOTES, 'UTF-8') ?>" type="image/x-icon">
 </head>
@@ -208,7 +248,7 @@ if ($totalPages > 0) {
          <img src="avatar.png" alt="User Avatar" class="user-avatar">
          <nav class="menu-items">
             <a href="/">Home</a>
-            <a href="#">About</a>
+            <a href="?archive">Archive</a>
             <a href="#">Contact</a>
             <a href="#" id="search-toggle">Search</a>
             <div class="search-container">
@@ -220,12 +260,20 @@ if ($totalPages > 0) {
         </nav>
         </header>
         <main>
-        <?php if ($selectedPost): ?>
+        <?php if (isset($_GET['archive'])): ?>
+            <div class="post"><div class="post-title"><h2>Archive</h2></div>
+            <?php $lastGroup = null; foreach ($allPosts as $post):
+                $group = date('F Y', $post['timestamp']);
+                if ($group !== $lastGroup) { if ($lastGroup !== null) echo '</ul>'; echo '<h3>' . htmlspecialchars($group, ENT_QUOTES, 'UTF-8') . '</h3><ul>'; $lastGroup = $group; } ?>
+                <li><?= htmlspecialchars($post['date'], ENT_QUOTES, 'UTF-8') ?> — <a href="?post=<?= urlencode($post['slug']) ?>"><?= htmlspecialchars($post['title'], ENT_QUOTES, 'UTF-8') ?></a></li>
+            <?php endforeach; if ($lastGroup !== null) echo '</ul>'; ?>
+            </div>
+        <?php elseif ($selectedPost): ?>
             <?php foreach ($allPosts as $post): ?>
                 <?php if ($post['slug'] === $selectedPost): ?>
                     <div class="post">
                         <div class="post-title"><h2><?= htmlspecialchars($post['title'], ENT_QUOTES, 'UTF-8') ?></h2></div>
-                        <div class="date"><?= $post['date'] ?></div>
+                        <div class="date"><?= $post['date'] ?><?php if (!empty($post['tags'])): ?> · <?php foreach ($post['tags'] as $i => $t): ?><?= $i ? ', ' : '' ?><a href="?tag=<?= urlencode($t) ?>"><?= htmlspecialchars($t, ENT_QUOTES, 'UTF-8') ?></a><?php endforeach; ?><?php endif; ?></div>
                         <div class="post-content">
                             <?= $parsedown->text($post['content']) ?>
                         </div>
@@ -237,7 +285,7 @@ if ($totalPages > 0) {
             <?php foreach ($posts as $post): ?>
                 <div class="post">
                     <div class="post-title"><h2><a href="?post=<?= urlencode($post['slug']) ?>"><?= htmlspecialchars($post['title'], ENT_QUOTES, 'UTF-8') ?></a></h2></div>
-                    <div class="date"><?= $post['date'] ?></div>
+                    <div class="date"><?= $post['date'] ?><?php if (!empty($post['tags'])): ?> · <?php foreach ($post['tags'] as $i => $t): ?><?= $i ? ', ' : '' ?><a href="?tag=<?= urlencode($t) ?>"><?= htmlspecialchars($t, ENT_QUOTES, 'UTF-8') ?></a><?php endforeach; ?><?php endif; ?></div>
                     <div class="post-content">
     <?php
         $content = $post['content'];

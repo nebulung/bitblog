@@ -1,44 +1,70 @@
 # bitblog
 
 A simple, file-based blog system built with PHP and Markdown.
+No database, no admin panel, no build step: drop in the files,
+write Markdown posts, done.
 
 ## Features
 
-📝 Markdown post support  
-🔍 Full-text search  
-📱 Responsive pagination  
-⚡ Fast & lightweight (single file)  
-📦 No database required
+- Markdown posts with front matter (title, date, tags)
+- Full-text search, tag filtering, archive page
+- Responsive pagination
+- RSS feed (`?feed=rss`) and sitemap (`?sitemap`)
+- Open Graph / canonical tags for link previews
+- Hardened by default: Parsedown safe mode, CSP with nonce,
+  escaped output, capped inputs, no write paths
 
 ## Installation
 
-1. Upload files to your PHP-enabled server
-2. Install [Parsedown](https://github.com/erusev/parsedown) (required)
-3. Create Markdown posts in `/posts/` directory
+1. Upload the files to a PHP-enabled server (PHP 7.1+).
+   Parsedown is bundled (`Parsedown.php`).
+2. Edit `config.php` — blog name, description, URL, posts per page.
+3. Create Markdown posts in the `posts/` directory.
 
 ## Configuration
 
-Edit these variables at the top of `index.php`:
+All settings live in `config.php`, so updating `index.php`
+never clobbers them:
+
 ```php
-$postsPerPage = 5;          // Posts per page
-$postsDir = 'posts/';       // Post storage directory
-$blogName = "bitblog"; // Blog title  
-$blogDescription = "A blog about nothing"; // SEO description
-$blogStyle = "style.css";   // Custom CSS file
+$blogName = "My Blog";
+$blogDescription = "A blog about nothing";
+$blogUrl = "https://example.com"; // no trailing slash; used for RSS/sitemap links
+$postsPerPage = 5;
+$blogStyle = "style.css";
+$blogFavicon = "favicon.ico";
+$allowHtml = false;
 ```
 
-## Post Format
+### Raw HTML in posts
 
-Create .md files in /posts/ with front matter:
+By default, raw HTML in posts is escaped (Parsedown safe mode).
+If you are the only author and trust every post file completely,
+set `$allowHtml = true;` in `config.php` to render HTML as-is.
+Never enable it if anyone else can add posts.
+
+## Post format
+
+Create `.md` files in `posts/` with front matter:
 
 ```md
 ---
 title: My First Post
 date: 2023-01-01
+tags: music, doom
 ---
 
 Post content in **Markdown**
 
-<!--more--> 
-Excerpt separator
+<!--more-->
+Everything after the separator only shows on the post page.
 ```
+
+## URLs
+
+- `?post=slug` — single post (slug is the filename without `.md`)
+- `?tag=name` — posts with a tag
+- `?s=words` — search
+- `?archive` — archive by month
+- `?feed=rss` — RSS feed
+- `?sitemap` — XML sitemap
