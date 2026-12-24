@@ -1,7 +1,7 @@
-/* Midnight — neutral dark, sans-serif, easy on the eyes */
+/* Midnight — Srcery palette, sans-serif */
 :root{
-  --bg:#14161a; --panel:#1b1e24; --panel2:#22262e; --line:#2c313a;
-  --text:#c9ced6; --muted:#8a919e; --heading:#eef1f5; --link:#7fb0d8;
+  --bg:#1c1b19; --panel:#262522; --panel2:#312f2c; --line:#45433e;
+  --text:#c5b088; --muted:#917e6b; --heading:#fce8c3; --link:#68a8e4;
 }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--text);font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;margin:0;line-height:1.65;font-size:16px}
