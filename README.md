@@ -4,6 +4,8 @@ A simple, file-based blog system built with PHP and Markdown.
 No database, no admin panel, no build step: drop in the files,
 write Markdown posts, done.
 
+![bitblog with the Midnight theme](screenshot.png)
+
 ## Features
 
 - Markdown posts with front matter (title, date, tags)
