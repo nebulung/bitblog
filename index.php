@@ -2,15 +2,21 @@
 ini_set('display_errors', '0');
 require_once __DIR__ . '/Parsedown.php';
 
-// Configuration
-$postsPerPage = 5;          // Number of posts per page
-$postsDir = __DIR__ . '/posts/';       // Directory to store markdown posts
-$blogName = "Road to Ruin";  // Name of your blog
-$blogDescription = "A blog about nothing";  // Blog description for SEO
-$blogStyle = "style.css";   // CSS file for styling
-$blogFavicon = "favicon.ico"; // Path to favicon
+// Configuration lives in config.php so updating this script never
+// clobbers your settings. Defaults below apply if it is missing.
+$postsPerPage = 5;
+$blogName = "My Blog";
+$blogDescription = "A blog about nothing";
+$blogStyle = "style.css";
+$blogFavicon = "favicon.ico";
+$blogUrl = "";        // e.g. "https://example.com" — used for RSS links
+$allowHtml = false;   // true only if you are the sole, trusted author
+if (is_file(__DIR__ . '/config.php')) {
+    require __DIR__ . '/config.php';
+}
+$postsDir = __DIR__ . '/posts/';
 $parsedown = new Parsedown();
-$parsedown->setSafeMode(true); // raw HTML in posts is escaped, not rendered
+$parsedown->setSafeMode(!$allowHtml);
 
 // Security headers. The nonce permits only this page's inline search script.
 $cspNonce = base64_encode(random_bytes(16));
@@ -107,7 +113,29 @@ if ($searchQuery) {
     });
 }
 
-// Pagination
+// RSS feed: ?feed=rss
+if (isset($_GET['feed']) && $_GET['feed'] === 'rss') {
+    $base = rtrim($blogUrl, '/');
+    header('Content-Type: application/rss+xml; charset=UTF-8');
+    echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+    echo '<rss version="2.0"><channel>';
+    echo '<title>' . htmlspecialchars($blogName, ENT_XML1, 'UTF-8') . '</title>';
+    echo '<link>' . htmlspecialchars($base . '/', ENT_XML1, 'UTF-8') . '</link>';
+    echo '<description>' . htmlspecialchars($blogDescription, ENT_XML1, 'UTF-8') . '</description>';
+    foreach (array_slice($allPosts, 0, 20) as $post) {
+        $link = $base . '/?post=' . urlencode($post['slug']);
+        echo '<item>';
+        echo '<title>' . htmlspecialchars($post['title'], ENT_XML1, 'UTF-8') . '</title>';
+        echo '<link>' . htmlspecialchars($link, ENT_XML1, 'UTF-8') . '</link>';
+        echo '<guid isPermaLink="true">' . htmlspecialchars($link, ENT_XML1, 'UTF-8') . '</guid>';
+        echo '<pubDate>' . date(DATE_RSS, $post['timestamp']) . '</pubDate>';
+        echo '<description><![CDATA[' . str_replace(']]>', ']]&gt;', $parsedown->text($post['content'])) . ']]></description>';
+        echo '</item>';
+    }
+    echo '</channel></rss>';
+    exit;
+}
+
 // Pagination
 $totalPosts = count($allPosts);
 $totalPages = max(1, (int) ceil($totalPosts / $postsPerPage));
@@ -170,6 +198,7 @@ if ($totalPages > 0) {
     <meta name="description" content="<?= htmlspecialchars($blogDescription, ENT_QUOTES, 'UTF-8') ?>">
     <title><?= htmlspecialchars($blogName, ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="<?= htmlspecialchars($blogStyle, ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="alternate" type="application/rss+xml" title="<?= htmlspecialchars($blogName, ENT_QUOTES, 'UTF-8') ?>" href="?feed=rss">
     <link rel="icon" href="<?= htmlspecialchars($blogFavicon, ENT_QUOTES, 'UTF-8') ?>" type="image/x-icon">
 </head>
 <body>
