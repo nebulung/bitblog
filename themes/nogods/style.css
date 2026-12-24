@@ -1,0 +1,39 @@
+/* No Gods — doom-metal album x industrial interface x occult field documentation */
+:root{
+  --bg:#0a0908; --panel:#121110; --panel2:#171514; --line:#2a2521;
+  --text:#b8a894; --muted:#6f6355; --blood:#8a1518; --blood-bright:#c0272d;
+  --bone:#e8dcc4; --teal:#2e8b8b; --gunmetal:#3a3f44;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;margin:0;line-height:1.65}
+.container{max-width:680px;margin:0 auto;padding:32px 20px 48px}
+header{text-align:center;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:28px}
+.site-title{font-size:42px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px}
+.site-title a{color:var(--blood-bright);text-decoration:none}
+.user-avatar{width:72px;height:72px;border-radius:50%;border:2px solid var(--blood);filter:grayscale(40%) contrast(1.1)}
+.menu-items{margin-top:16px;font-family:monospace;font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+.menu-items a{color:var(--muted);text-decoration:none;margin:0 12px}
+.menu-items a:hover{color:var(--bone)}
+.search-container{display:none;margin-top:14px}
+.search-container.active{display:block}
+.search-input{background:var(--panel);border:1px solid var(--line);color:var(--bone);padding:8px 12px;width:260px;max-width:100%;font-family:monospace}
+.post{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--blood);padding:22px 26px;margin-bottom:22px}
+.post-title h2{margin:0 0 4px;font-size:26px;letter-spacing:.03em}
+.post-title a{color:var(--bone);text-decoration:none}
+.post-title a:hover{color:var(--blood-bright)}
+.date{font-family:monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.date a{color:var(--teal);text-decoration:none}
+.post-content a{color:var(--blood-bright)}
+.post-content code{background:var(--panel2);padding:1px 5px;font-size:.9em}
+.post-content pre{background:var(--panel2);border:1px solid var(--line);padding:14px;overflow-x:auto}
+.post-content blockquote{border-left:3px solid var(--gunmetal);margin-left:0;padding-left:16px;color:var(--muted);font-style:italic}
+.post h3{color:var(--bone);letter-spacing:.1em;text-transform:uppercase;font-size:15px}
+.post ul{list-style:none;padding-left:4px}
+.post li{margin:6px 0}
+.post li a{color:var(--text);text-decoration:none}
+.post li a:hover{color:var(--blood-bright)}
+.pagination{text-align:center;font-family:monospace;margin:26px 0}
+.pagination a{color:var(--muted);text-decoration:none;margin:0 6px;padding:4px 9px;border:1px solid var(--line)}
+.pagination a.active{color:var(--bone);border-color:var(--blood)}
+.pagination a:hover{color:var(--bone)}
+footer{text-align:center;color:var(--muted);font-family:monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;border-top:1px solid var(--line);padding-top:18px;margin-top:30px}
