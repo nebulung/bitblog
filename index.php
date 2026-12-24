@@ -1,4 +1,5 @@
 <?php
+ini_set('display_errors', '0');
 require_once __DIR__ . '/Parsedown.php';
 
 // Configuration
@@ -13,7 +14,7 @@ $parsedown->setSafeMode(true); // raw HTML in posts is escaped, not rendered
 
 // Security headers. The nonce permits only this page's inline search script.
 $cspNonce = base64_encode(random_bytes(16));
-header("Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; img-src 'self' https: data:; object-src 'none'; script-src 'nonce-{$cspNonce}'; style-src 'self'");
+header("Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; img-src 'self' data:; object-src 'none'; script-src 'nonce-{$cspNonce}'; style-src 'self'");
 header('Permissions-Policy: camera=(), geolocation=(), microphone=()');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: SAMEORIGIN');
@@ -24,8 +25,16 @@ function getPosts() {
     $posts = [];
     $files = glob($postsDir.'*.md');
     
+    $postsReal = realpath($postsDir);
     foreach ($files as $file) {
+        // Skip symlinks and anything resolving outside the posts directory,
+        // and cap file size so one huge post cannot exhaust memory.
+        if (is_link($file)) continue;
+        $real = realpath($file);
+        if ($real === false || $postsReal === false || strpos($real, $postsReal) !== 0) continue;
+        if (filesize($file) > 1048576) continue;
         $content = file_get_contents($file);
+        if ($content === false) continue;
         $slug = basename($file, '.md');
         
         // Parse front matter
@@ -84,6 +93,9 @@ $selectedPost = isset($_GET['post']) && is_string($_GET['post'])
 
 // Get posts or search results
 $allPosts = getPosts();
+if ($selectedPost !== null && !in_array($selectedPost, array_column($allPosts, 'slug'), true)) {
+    http_response_code(404);
+}
 if ($searchQuery) {
     $keywords = preg_split('/\s+/', $searchQuery);
     $allPosts = array_filter($allPosts, function($post) use ($keywords) {
@@ -164,7 +176,7 @@ if ($totalPages > 0) {
     <div class="container">
         <header>
          <h1 class="site-title"><a href="/"><?= htmlspecialchars($blogName, ENT_QUOTES, 'UTF-8') ?></a></h1>
-         <img src="https://i.imgur.com/fVSfqAV.png" alt="User Avatar" class="user-avatar">
+         <img src="avatar.png" alt="User Avatar" class="user-avatar">
          <nav class="menu-items">
             <a href="/">Home</a>
             <a href="#">About</a>
