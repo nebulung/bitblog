@@ -28,7 +28,6 @@
     <div class="container">
         <header>
          <h1 class="site-title"><a href="/"><?= htmlspecialchars($blogName, ENT_QUOTES, 'UTF-8') ?></a></h1>
-         <img src="avatar.png" alt="User Avatar" class="user-avatar">
          <nav class="menu-items">
             <a href="/">Home</a>
             <a href="?archive">Archive</a>
