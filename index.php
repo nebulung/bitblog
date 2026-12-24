@@ -11,10 +11,13 @@ $blogStyle = "style.css";
 $blogFavicon = "favicon.ico";
 $blogUrl = "";        // e.g. "https://example.com" — used for RSS links
 $allowHtml = false;   // true only if you are the sole, trusted author
+$theme = "default";   // folder under themes/
 if (is_file(__DIR__ . '/config.php')) {
     require __DIR__ . '/config.php';
 }
 $postsDir = __DIR__ . '/posts/';
+$themeDir = __DIR__ . '/themes/' . basename($theme) . '/';
+if (!is_file($themeDir . 'header.php')) { $themeDir = __DIR__ . '/themes/default/'; }
 $parsedown = new Parsedown();
 $parsedown->setSafeMode(!$allowHtml);
 
@@ -218,133 +221,25 @@ if ($totalPages > 0) {
         $displayPages[] = $totalPages; // Always show last page
     }
 }
-?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="<?= htmlspecialchars($blogDescription, ENT_QUOTES, 'UTF-8') ?>">
-    <title><?= htmlspecialchars($blogName, ENT_QUOTES, 'UTF-8') ?></title>
-    <link rel="stylesheet" href="<?= htmlspecialchars($blogStyle, ENT_QUOTES, 'UTF-8') ?>">
-    <?php $ogTitle = $blogName; $ogDesc = $blogDescription; $ogUrl = rtrim($blogUrl, '/') . '/';
-    if ($selectedPost) { foreach ($allPosts as $p) { if ($p['slug'] === $selectedPost) {
-        $ogTitle = $p['title'] . ' — ' . $blogName;
-        $ogDesc = trim(substr(strip_tags($p['content']), 0, 160));
-        $ogUrl = rtrim($blogUrl, '/') . '/?post=' . urlencode($p['slug']);
-    } } } ?>
-    <link rel="canonical" href="<?= htmlspecialchars($ogUrl, ENT_QUOTES, 'UTF-8') ?>">
-    <meta property="og:title" content="<?= htmlspecialchars($ogTitle, ENT_QUOTES, 'UTF-8') ?>">
-    <meta property="og:description" content="<?= htmlspecialchars($ogDesc, ENT_QUOTES, 'UTF-8') ?>">
-    <meta property="og:type" content="<?= $selectedPost ? 'article' : 'website' ?>">
-    <meta property="og:url" content="<?= htmlspecialchars($ogUrl, ENT_QUOTES, 'UTF-8') ?>">
-    <link rel="alternate" type="application/rss+xml" title="<?= htmlspecialchars($blogName, ENT_QUOTES, 'UTF-8') ?>" href="?feed=rss">
-    <link rel="icon" href="<?= htmlspecialchars($blogFavicon, ENT_QUOTES, 'UTF-8') ?>" type="image/x-icon">
-</head>
-<body>
-    <div class="container">
-        <header>
-         <h1 class="site-title"><a href="/"><?= htmlspecialchars($blogName, ENT_QUOTES, 'UTF-8') ?></a></h1>
-         <img src="avatar.png" alt="User Avatar" class="user-avatar">
-         <nav class="menu-items">
-            <a href="/">Home</a>
-            <a href="?archive">Archive</a>
-            <a href="#">Contact</a>
-            <a href="#" id="search-toggle">Search</a>
-            <div class="search-container">
-                <form action="" method="get">
-                    <input type="text" name="s" class="search-input" placeholder="Search posts..." 
-                           value="<?= htmlspecialchars($searchQuery ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                </form>
-            </div>
-        </nav>
-        </header>
-        <main>
-        <?php if (isset($_GET['archive'])): ?>
-            <div class="post"><div class="post-title"><h2>Archive</h2></div>
-            <?php $lastGroup = null; foreach ($allPosts as $post):
-                $group = date('F Y', $post['timestamp']);
-                if ($group !== $lastGroup) { if ($lastGroup !== null) echo '</ul>'; echo '<h3>' . htmlspecialchars($group, ENT_QUOTES, 'UTF-8') . '</h3><ul>'; $lastGroup = $group; } ?>
-                <li><?= htmlspecialchars($post['date'], ENT_QUOTES, 'UTF-8') ?> — <a href="?post=<?= urlencode($post['slug']) ?>"><?= htmlspecialchars($post['title'], ENT_QUOTES, 'UTF-8') ?></a></li>
-            <?php endforeach; if ($lastGroup !== null) echo '</ul>'; ?>
-            </div>
-        <?php elseif ($selectedPost): ?>
-            <?php foreach ($allPosts as $post): ?>
-                <?php if ($post['slug'] === $selectedPost): ?>
-                    <div class="post">
-                        <div class="post-title"><h2><?= htmlspecialchars($post['title'], ENT_QUOTES, 'UTF-8') ?></h2></div>
-                        <div class="date"><?= $post['date'] ?><?php if (!empty($post['tags'])): ?> · <?php foreach ($post['tags'] as $i => $t): ?><?= $i ? ', ' : '' ?><a href="?tag=<?= urlencode($t) ?>"><?= htmlspecialchars($t, ENT_QUOTES, 'UTF-8') ?></a><?php endforeach; ?><?php endif; ?></div>
-                        <div class="post-content">
-                            <?= $parsedown->text($post['content']) ?>
-                        </div>
-                        <a href="/">← Back</a>
-                    </div>
-                <?php endif; ?>
-            <?php endforeach; ?>
-        <?php else: ?>
-            <?php foreach ($posts as $post): ?>
-                <div class="post">
-                    <div class="post-title"><h2><a href="?post=<?= urlencode($post['slug']) ?>"><?= htmlspecialchars($post['title'], ENT_QUOTES, 'UTF-8') ?></a></h2></div>
-                    <div class="date"><?= $post['date'] ?><?php if (!empty($post['tags'])): ?> · <?php foreach ($post['tags'] as $i => $t): ?><?= $i ? ', ' : '' ?><a href="?tag=<?= urlencode($t) ?>"><?= htmlspecialchars($t, ENT_QUOTES, 'UTF-8') ?></a><?php endforeach; ?><?php endif; ?></div>
-                    <div class="post-content">
-    <?php
-        $content = $post['content'];
-        $excerpt = strpos($content, '<!--more-->') !== false
-            ? substr($content, 0, strpos($content, '<!--more-->'))
-            : $content;
-        echo $parsedown->text($excerpt);
-    ?>
-    <?php if (strpos($content, '<!--more-->') !== false): ?>
-        <a href="?post=<?= urlencode($post['slug']) ?>">Read More</a>
-    <?php endif; ?>
-</div>
-                </div>
-            <?php endforeach; ?>
-    </main>
-    <div class="pagination">
-    <?php foreach ($displayPages as $p): ?>
-        <?php if ($p === '...'): ?>
-            <span class="ellipsis">...</span>
-        <?php else: ?>
-            <a href="?page=<?= $p ?><?= $searchQuery ? '&s='.urlencode($searchQuery) : '' ?>" 
-               <?= $p == $currentPage ? 'class="active" aria-current="page"' : '' ?>>
-                <?= $p ?>
-            </a>
-        <?php endif; ?>
-    <?php endforeach; ?>
-</div>
-        <?php endif; ?>
 
-        <footer>
-        <p>&copy; <?= date('Y') ?> <?= htmlspecialchars($blogName, ENT_QUOTES, 'UTF-8') ?>. All rights reserved.</p>
-        </footer>
-    </div>
-    <script nonce="<?= htmlspecialchars($cspNonce, ENT_QUOTES, 'UTF-8') ?>">
-        const searchToggle = document.getElementById('search-toggle');
-        const searchContainer = document.querySelector('.search-container');
-        const searchInput = document.querySelector('.search-input');
-
-        // Toggle search container
-        searchToggle.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            searchContainer.classList.toggle('active');
-            if (searchContainer.classList.contains('active')) {
-                searchInput.focus();
-            }
-        });
-
-        // Close search when clicking outside
-        document.addEventListener('click', function(e) {
-            if (!searchContainer.contains(e.target) && e.target !== searchToggle) {
-                searchContainer.classList.remove('active');
-            }
-        });
-
-        // Prevent closing when clicking inside search container
-        searchContainer.addEventListener('click', function(e) {
-            e.stopPropagation();
-        });
-    </script>
-</body>
-</html>
+// ---- Render -----------------------------------------------------
+// Templates are plain PHP in themes/<name>/: header.php, post.php,
+// archive.php, footer.php. Variables available to them are documented
+// at the top of each template file.
+require $themeDir . 'header.php';
+if (isset($_GET['archive'])) {
+    require $themeDir . 'archive.php';
+} elseif ($selectedPost) {
+    foreach ($allPosts as $post) {
+        if ($post['slug'] === $selectedPost) {
+            $single = true;
+            require $themeDir . 'post.php';
+        }
+    }
+} else {
+    $single = false;
+    foreach ($posts as $post) {
+        require $themeDir . 'post.php';
+    }
+}
+require $themeDir . 'footer.php';

@@ -12,3 +12,4 @@ $blogFavicon = "favicon.ico";         // Favicon path
 // trust every post file completely: with true, HTML/JavaScript in a
 // post is rendered as-is.
 $allowHtml = false;
+$theme = "default";            // folder under themes/
