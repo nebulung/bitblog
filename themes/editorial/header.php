@@ -29,10 +29,10 @@
     <div class="container">
         <header class="masthead">
           <div class="dateline"><?= date('l, F j, Y') ?></div>
-          <h1 class="site-title"><a href="/"><?= htmlspecialchars($blogName, ENT_QUOTES, 'UTF-8') ?></a></h1>
+          <h1 class="site-title"><a href="./"><?= htmlspecialchars($blogName, ENT_QUOTES, 'UTF-8') ?></a></h1>
           <div class="tagline"><?= htmlspecialchars($blogDescription, ENT_QUOTES, 'UTF-8') ?></div>
          <nav class="menu-items">
-            <a href="/">Home</a>
+            <a href="./">Home</a>
             <a href="?archive">Archive</a>
             <a href="?feed=rss">RSS</a>
             <a href="#" id="search-toggle">Search</a>
