@@ -12,9 +12,9 @@
             echo $parsedown->text(substr($content, 0, strpos($content, '<!--more-->')));
             echo '<a href="?post=' . urlencode($post['slug']) . '">Read More</a>';
         } else {
-            echo $parsedown->text($content);
+            echo $parsedown->text(str_replace('<!--more-->', '', $content));
         }
     ?>
     </div>
-    <?php if ($single): ?><a href="/">← Back</a><?php endif; ?>
+    <?php if ($single): ?><a href="./">← Back</a><?php endif; ?>
 </div>
