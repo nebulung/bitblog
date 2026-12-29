@@ -1,8 +1,10 @@
 <?php
 // Page foot. Variables: $blogName, $displayPages, $currentPage,
-// $searchQuery, $selectedPost, $cspNonce.
+// $searchQuery, $selectedPost, $cspNonce, $allPosts, $blogDescription.
 ?>
         </main>
+        <?php require __DIR__ . '/sidebar.php'; ?>
+        </div>
         <?php if (!$selectedPost && !isset($_GET['archive'])): ?>
         <div class="pagination">
         <?php foreach ($displayPages as $p): ?>
@@ -16,7 +18,7 @@
         </div>
         <?php endif; ?>
         <footer>
-        <p>&copy; <?= date('Y') ?> <?= htmlspecialchars($blogName, ENT_QUOTES, 'UTF-8') ?>. All rights reserved.</p>
+        <p>&copy; <?= date('Y') ?> <?= htmlspecialchars($blogName, ENT_QUOTES, 'UTF-8') ?> · Built with plain HTML/CSS · All systems nominal</p>
         </footer>
     </div>
     <script nonce="<?= htmlspecialchars($cspNonce, ENT_QUOTES, 'UTF-8') ?>">
