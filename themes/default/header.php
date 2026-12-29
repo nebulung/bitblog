@@ -1,6 +1,7 @@
 <?php
-// Page head + site header. Variables: $blogName, $blogDescription,
-// $blogUrl, $blogStyle, $blogFavicon, $selectedPost, $allPosts, $searchQuery.
+// Page head + site header + sidebar open. Variables: $blogName,
+// $blogDescription, $blogUrl, $blogStyle, $blogFavicon, $selectedPost,
+// $allPosts, $searchQuery, $theme.
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -27,18 +28,22 @@
 <body>
     <div class="container">
         <header>
-         <h1 class="site-title"><a href="/"><?= htmlspecialchars($blogName, ENT_QUOTES, 'UTF-8') ?></a></h1>
+         <div>
+          <h1 class="site-title"><a href="/"><?= htmlspecialchars($blogName, ENT_QUOTES, 'UTF-8') ?></a></h1>
+          <div class="tagline"><?= htmlspecialchars($blogDescription, ENT_QUOTES, 'UTF-8') ?></div>
+         </div>
          <nav class="menu-items">
             <a href="/">Home</a>
             <a href="?archive">Archive</a>
-            <a href="#">Contact</a>
+            <a href="?feed=rss">RSS</a>
             <a href="#" id="search-toggle">Search</a>
             <div class="search-container">
                 <form action="" method="get">
-                    <input type="text" name="s" class="search-input" placeholder="Search posts..." 
+                    <input type="text" name="s" class="search-input" placeholder="Search entries..."
                            value="<?= htmlspecialchars($searchQuery ?? '', ENT_QUOTES, 'UTF-8') ?>">
                 </form>
             </div>
         </nav>
         </header>
+        <div class="layout">
         <main>
