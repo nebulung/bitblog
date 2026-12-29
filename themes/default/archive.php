@@ -1,6 +1,4 @@
-<?php
-// Archive page. Variables: $allPosts (every post, newest first).
-?>
+<?php // Archive page. Variables: $allPosts (every post, newest first). ?>
 <div class="post"><div class="post-title"><h2>Archive</h2></div>
 <?php $lastGroup = null; foreach ($allPosts as $post):
     $group = date('F Y', $post['timestamp']);
