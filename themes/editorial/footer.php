@@ -1,6 +1,6 @@
 <?php
 // Page foot. Variables: $blogName, $displayPages, $currentPage,
-// $searchQuery, $selectedPost, $cspNonce, $allPosts, $blogDescription.
+// $searchQuery, $selectedTag, $selectedPost, $cspNonce, $allPosts, $blogDescription.
 ?>
         </main>
         <?php if (!$selectedPost && !isset($_GET['archive'])): ?>
@@ -9,7 +9,7 @@
             <?php if ($p === '...'): ?>
                 <span class="ellipsis">...</span>
             <?php else: ?>
-                <a href="?page=<?= $p ?><?= $searchQuery ? '&s='.urlencode($searchQuery) : '' ?>"
+                <a href="?page=<?= $p ?><?= $searchQuery ? '&s='.urlencode($searchQuery) : '' ?><?= $selectedTag ? '&tag='.urlencode($selectedTag) : '' ?>"
                    <?= $p == $currentPage ? 'class="active" aria-current="page"' : '' ?>><?= $p ?></a>
             <?php endif; ?>
         <?php endforeach; ?>
