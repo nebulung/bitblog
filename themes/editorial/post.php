@@ -14,9 +14,9 @@ $readMin = max(1, (int) round(str_word_count(strip_tags($post['content'])) / 200
             echo $parsedown->text(substr($content, 0, strpos($content, '<!--more-->')));
             echo '<p><a href="?post=' . urlencode($post['slug']) . '">Continue reading →</a></p>';
         } else {
-            echo $parsedown->text($content);
+            echo $parsedown->text(str_replace('<!--more-->', '', $content));
         }
     ?>
     </div>
-    <?php if ($single): ?><p><a href="/">← Back</a></p><?php endif; ?>
+    <?php if ($single): ?><p><a href="./">← Back</a></p><?php endif; ?>
 </article>
