@@ -75,7 +75,7 @@ function getPosts() {
             'title' => $frontMatter['title'],
             'date' => date('F j, Y', $timestamp),
             'timestamp' => $timestamp,
-            'content' => $content,
+            'content' => str_replace('<!--more-->', '', $content),
             'slug' => $slug,
             'tags' => isset($frontMatter['tags'])
                 ? array_filter(array_map('trim', explode(',', $frontMatter['tags'])))
