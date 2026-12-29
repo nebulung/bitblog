@@ -1,7 +1,7 @@
 <?php
 // bitblog configuration. Edit these; index.php reads them if present.
 
-$blogName = "Road to Ruin";           // Name of your blog
+$blogName = "My Bitblog";           // Name of your blog
 $blogDescription = "A blog about nothing"; // Description for SEO/RSS
 $blogUrl = "";                        // e.g. "https://example.com" (no trailing slash)
 $postsPerPage = 5;                    // Posts shown per page
