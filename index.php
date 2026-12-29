@@ -23,7 +23,7 @@ $parsedown->setSafeMode(!$allowHtml);
 
 // Security headers. The nonce permits only this page's inline search script.
 $cspNonce = base64_encode(random_bytes(16));
-header("Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; img-src 'self' data:; object-src 'none'; script-src 'nonce-{$cspNonce}'; style-src 'self'");
+header("Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; img-src 'self' data: https:; object-src 'none'; script-src 'nonce-{$cspNonce}'; style-src 'self'");
 header('Permissions-Policy: camera=(), geolocation=(), microphone=()');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: SAMEORIGIN');
@@ -75,7 +75,7 @@ function getPosts() {
             'title' => $frontMatter['title'],
             'date' => date('F j, Y', $timestamp),
             'timestamp' => $timestamp,
-            'content' => str_replace('<!--more-->', '', $content),
+            'content' => $content, // keeps <!--more-->; themes cut the excerpt there
             'slug' => $slug,
             'tags' => isset($frontMatter['tags'])
                 ? array_filter(array_map('trim', explode(',', $frontMatter['tags'])))
@@ -161,7 +161,7 @@ if (isset($_GET['feed']) && $_GET['feed'] === 'rss') {
         echo '<link>' . htmlspecialchars($link, ENT_XML1, 'UTF-8') . '</link>';
         echo '<guid isPermaLink="true">' . htmlspecialchars($link, ENT_XML1, 'UTF-8') . '</guid>';
         echo '<pubDate>' . date(DATE_RSS, $post['timestamp']) . '</pubDate>';
-        echo '<description><![CDATA[' . str_replace(']]>', ']]&gt;', $parsedown->text($post['content'])) . ']]></description>';
+        echo '<description><![CDATA[' . str_replace(']]>', ']]&gt;', $parsedown->text(str_replace('<!--more-->', '', $post['content']))) . ']]></description>';
         echo '</item>';
     }
     echo '</channel></rss>';
