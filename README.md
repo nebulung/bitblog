@@ -9,7 +9,7 @@ write Markdown posts, done.
 ## Features
 
 - Markdown posts with front matter (title, date, tags)
-- Full-text search, tag filtering, archive page
+- Full-text search (titles, tags and content), tag filtering, archive page
 - Responsive pagination
 - RSS feed (`?feed=rss`) and sitemap (`?sitemap`)
 - Open Graph / canonical tags for link previews
@@ -33,10 +33,16 @@ $blogName = "My Blog";
 $blogDescription = "A blog about nothing";
 $blogUrl = "https://example.com"; // no trailing slash; used for RSS/sitemap links
 $postsPerPage = 5;
-$blogStyle = "style.css";
 $blogFavicon = "favicon.ico";
 $allowHtml = false;
+$theme = "default";      // default, midnight or editorial
 ```
+
+Set `$blogUrl` on a live site. If it is empty, bitblog works the address
+out from each request, which can be wrong behind a proxy (for example
+`http` instead of `https`).
+
+The favicon is only linked if the file exists; bitblog does not ship one.
 
 ### Raw HTML in posts
 
@@ -61,6 +67,8 @@ Post content in **Markdown**
 <!--more-->
 Everything after the separator only shows on the post page.
 ```
+
+Posts dated in the future stay hidden until that date (server time).
 
 ## URLs
 

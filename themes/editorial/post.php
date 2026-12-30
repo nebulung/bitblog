@@ -1,7 +1,7 @@
 <?php
 // One post. Variables: $post (title, date, timestamp, content, slug, tags),
 // $single (true on the post's own page), $parsedown.
-$readMin = max(1, (int) round(str_word_count(strip_tags($post['content'])) / 200));
+$readMin = max(1, (int) round(str_word_count($post['content']) / 200));
 ?>
 <article class="post">
     <div class="date"><?= date('Y.m.d', $post['timestamp']) ?> · <?= $readMin ?> min read</div>

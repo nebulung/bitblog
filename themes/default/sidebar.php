@@ -1,4 +1,4 @@
-<?php // Sidebar. Variables: $allPosts, $blogName, $blogDescription. ?>
+<?php // Sidebar. Variables: $sitePosts, $blogName, $blogDescription. ?>
 <aside>
   <div class="panel">
     <h3>About</h3>
@@ -7,13 +7,13 @@
   <div class="panel">
     <h3>Recent Posts</h3>
     <ul>
-    <?php foreach (array_slice($allPosts, 0, 5) as $p): ?>
+    <?php foreach (array_slice($sitePosts, 0, 5) as $p): ?>
       <li><span class="when"><?= date('m.d', $p['timestamp']) ?></span><a href="?post=<?= urlencode($p['slug']) ?>"><?= htmlspecialchars($p['title'], ENT_QUOTES, 'UTF-8') ?></a></li>
     <?php endforeach; ?>
     </ul>
   </div>
   <?php $tagCounts = [];
-  foreach ($allPosts as $p) foreach ($p['tags'] as $t) $tagCounts[$t] = ($tagCounts[$t] ?? 0) + 1;
+  foreach ($sitePosts as $p) foreach ($p['tags'] as $t) $tagCounts[$t] = ($tagCounts[$t] ?? 0) + 1;
   arsort($tagCounts); ?>
   <?php if ($tagCounts): ?>
   <div class="panel">
@@ -26,7 +26,7 @@
   </div>
   <?php endif; ?>
   <?php $years = [];
-  foreach ($allPosts as $p) { $y = date('Y', $p['timestamp']); $years[$y] = ($years[$y] ?? 0) + 1; } ?>
+  foreach ($sitePosts as $p) { $y = date('Y', $p['timestamp']); $years[$y] = ($years[$y] ?? 0) + 1; } ?>
   <div class="panel">
     <h3>Archive</h3>
     <ul>

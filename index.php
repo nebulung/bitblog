@@ -7,9 +7,8 @@ require_once __DIR__ . '/Parsedown.php';
 $postsPerPage = 5;
 $blogName = "My Blog";
 $blogDescription = "A blog about nothing";
-$blogStyle = "style.css";
 $blogFavicon = "favicon.ico";
-$blogUrl = "";        // e.g. "https://example.com" — used for RSS links
+$blogUrl = "";        // e.g. "https://example.com"; worked out per request if empty
 $allowHtml = false;   // true only if you are the sole, trusted author
 $theme = "default";   // folder under themes/
 if (is_file(__DIR__ . '/config.php')) {
@@ -67,7 +66,8 @@ function getPosts() {
         }
         
         $timestamp = strtotime($frontMatter['date']);
-        if ($timestamp === false) {
+        // Posts dated in the future stay hidden until that date
+        if ($timestamp === false || $timestamp > time()) {
             continue;
         }
 
@@ -91,6 +91,37 @@ function getPosts() {
     return $posts;
 }
 
+function lowercase($text) {
+    return function_exists('mb_strtolower') ? mb_strtolower($text, 'UTF-8') : strtolower($text);
+}
+
+// Plain-text summary of a post for meta tags, at most 160 characters.
+function describePost($post) {
+    global $parsedown;
+    $html = $parsedown->text(str_replace('<!--more-->', '', $post['content']));
+    $text = html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8');
+    $text = trim(preg_replace('/\s+/', ' ', $text));
+    // The u flag cuts between characters, never inside one
+    return preg_match('/^.{0,160}/us', $text, $m) ? trim($m[0]) : '';
+}
+
+// Blog address taken from the request, used when $blogUrl is not set.
+function detectBlogUrl() {
+    $host = 'localhost';
+    foreach (['HTTP_HOST', 'SERVER_NAME'] as $key) {
+        $value = $_SERVER[$key] ?? '';
+        if (preg_match('/^([a-z0-9.-]+|\[[0-9a-f:.]+\])(:[0-9]+)?$/iD', $value)) {
+            $host = $value;
+            break;
+        }
+    }
+    $https = !empty($_SERVER['HTTPS']) && strtolower($_SERVER['HTTPS']) !== 'off';
+    $dir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/'));
+    $dir = str_replace('%2F', '/', rawurlencode(rtrim($dir, '/.')));
+    return ($https ? 'https' : 'http') . '://' . $host . $dir;
+}
+
+$blogUrl = rtrim($blogUrl !== '' ? $blogUrl : detectBlogUrl(), '/');
 
 // Handle current page
 $page = isset($_GET['page']) && is_string($_GET['page'])
@@ -99,21 +130,27 @@ $page = isset($_GET['page']) && is_string($_GET['page'])
 $searchQuery = isset($_GET['s']) && is_string($_GET['s'])
     ? trim(substr($_GET['s'], 0, 200))
     : null;
-$selectedPost = isset($_GET['post']) && is_string($_GET['post'])
+$selectedPost = isset($_GET['post']) && is_string($_GET['post']) && $_GET['post'] !== ''
     ? basename($_GET['post'])
     : null;
 
 // Get posts or search results
-$allPosts = getPosts();
-if ($selectedPost !== null && !in_array($selectedPost, array_column($allPosts, 'slug'), true)) {
-    http_response_code(404);
+// $sitePosts is every published post; $allPosts is narrowed by search and tag
+$sitePosts = getPosts();
+$allPosts = $sitePosts;
+$currentPost = null;
+if ($selectedPost !== null) {
+    foreach ($sitePosts as $post) {
+        if ($post['slug'] === $selectedPost) $currentPost = $post;
+    }
+    if ($currentPost === null) http_response_code(404);
 }
 if ($searchQuery) {
     $keywords = preg_split('/\s+/', $searchQuery);
     $allPosts = array_filter($allPosts, function($post) use ($keywords) {
-        $text = strip_tags(strtolower($post['content']));
+        $text = lowercase($post['title'] . ' ' . implode(' ', $post['tags']) . ' ' . $post['content']);
         foreach ($keywords as $keyword) {
-            if (strpos($text, strtolower($keyword)) === false) return false;
+            if (strpos($text, lowercase($keyword)) === false) return false;
         }
         return true;
     });
@@ -132,7 +169,7 @@ if ($selectedTag) {
 
 // Sitemap: ?sitemap
 if (isset($_GET['sitemap'])) {
-    $base = rtrim($blogUrl, '/');
+    $base = $blogUrl;
     header('Content-Type: application/xml; charset=UTF-8');
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
@@ -147,7 +184,7 @@ if (isset($_GET['sitemap'])) {
 
 // RSS feed: ?feed=rss
 if (isset($_GET['feed']) && $_GET['feed'] === 'rss') {
-    $base = rtrim($blogUrl, '/');
+    $base = $blogUrl;
     header('Content-Type: application/rss+xml; charset=UTF-8');
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     echo '<rss version="2.0"><channel>';
@@ -222,6 +259,27 @@ if ($totalPages > 0) {
     }
 }
 
+// Values for the page head
+$pageTitle = $blogName;
+$pageDesc = $blogDescription;
+$pageUrl = $blogUrl . '/';
+if ($currentPost !== null) {
+    $pageTitle = $currentPost['title'] . ' — ' . $blogName;
+    $pageDesc = describePost($currentPost) ?: $blogDescription;
+    $pageUrl = $blogUrl . '/?post=' . urlencode($currentPost['slug']);
+} elseif ($selectedPost !== null) {
+    $pageTitle = 'Not found — ' . $blogName;
+}
+// Link the favicon only if it is there; URLs and absolute paths are trusted
+$showFavicon = $blogFavicon !== ''
+    && (preg_match('#^(/|https?:|data:)#i', $blogFavicon) || is_file(__DIR__ . '/' . $blogFavicon));
+
+function showMessage($title, $text) {
+    echo '<div class="post"><div class="post-title"><h2>' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</h2></div>';
+    echo '<div class="post-content"><p>' . htmlspecialchars($text, ENT_QUOTES, 'UTF-8') . '</p>';
+    echo '<p><a href="./">← Back</a></p></div></div>';
+}
+
 // ---- Render -----------------------------------------------------
 // Templates are plain PHP in themes/<name>/: header.php, post.php,
 // archive.php, footer.php. Variables available to them are documented
@@ -229,13 +287,16 @@ if ($totalPages > 0) {
 require $themeDir . 'header.php';
 if (isset($_GET['archive'])) {
     require $themeDir . 'archive.php';
-} elseif ($selectedPost) {
-    foreach ($allPosts as $post) {
-        if ($post['slug'] === $selectedPost) {
-            $single = true;
-            require $themeDir . 'post.php';
-        }
-    }
+} elseif ($currentPost !== null) {
+    $post = $currentPost;
+    $single = true;
+    require $themeDir . 'post.php';
+} elseif ($selectedPost !== null) {
+    showMessage('Post not found', 'There is no post at this address.');
+} elseif (!$posts && ($searchQuery || $selectedTag)) {
+    showMessage('No posts found', 'Nothing matches ' . ($searchQuery ? '“' . $searchQuery . '”' : 'the tag “' . $selectedTag . '”') . '.');
+} elseif (!$posts) {
+    showMessage('No posts yet', 'Check back soon.');
 } else {
     $single = false;
     foreach ($posts as $post) {

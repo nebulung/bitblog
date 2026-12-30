@@ -1,6 +1,6 @@
 <?php
 // Page foot. Variables: $blogName, $displayPages, $currentPage,
-// $searchQuery, $selectedTag, $selectedPost, $cspNonce, $allPosts, $blogDescription.
+// $searchQuery, $selectedTag, $selectedPost, $cspNonce, $sitePosts, $blogDescription.
 ?>
         </main>
         <?php require __DIR__ . '/sidebar.php'; ?>

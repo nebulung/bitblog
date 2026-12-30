@@ -1,29 +1,24 @@
 <?php
 // Page head + masthead. Variables: $blogName,
-// $blogDescription, $blogUrl, $blogStyle, $blogFavicon, $selectedPost,
-// $allPosts, $searchQuery, $theme.
+// $blogDescription, $blogUrl, $blogFavicon, $showFavicon, $selectedPost,
+// $allPosts, $searchQuery, $theme,
+// $pageTitle, $pageDesc, $pageUrl, $currentPost (null unless showing a post).
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="<?= htmlspecialchars($blogDescription, ENT_QUOTES, 'UTF-8') ?>">
-    <title><?= htmlspecialchars($blogName, ENT_QUOTES, 'UTF-8') ?></title>
+    <meta name="description" content="<?= htmlspecialchars($pageDesc, ENT_QUOTES, 'UTF-8') ?>">
+    <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="themes/<?= htmlspecialchars(basename($theme), ENT_QUOTES, 'UTF-8') ?>/style.css">
-    <?php $ogTitle = $blogName; $ogDesc = $blogDescription; $ogUrl = rtrim($blogUrl, '/') . '/';
-    if ($selectedPost) { foreach ($allPosts as $p) { if ($p['slug'] === $selectedPost) {
-        $ogTitle = $p['title'] . ' — ' . $blogName;
-        $ogDesc = trim(substr(strip_tags($p['content']), 0, 160));
-        $ogUrl = rtrim($blogUrl, '/') . '/?post=' . urlencode($p['slug']);
-    } } } ?>
-    <link rel="canonical" href="<?= htmlspecialchars($ogUrl, ENT_QUOTES, 'UTF-8') ?>">
-    <meta property="og:title" content="<?= htmlspecialchars($ogTitle, ENT_QUOTES, 'UTF-8') ?>">
-    <meta property="og:description" content="<?= htmlspecialchars($ogDesc, ENT_QUOTES, 'UTF-8') ?>">
-    <meta property="og:type" content="<?= $selectedPost ? 'article' : 'website' ?>">
-    <meta property="og:url" content="<?= htmlspecialchars($ogUrl, ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="canonical" href="<?= htmlspecialchars($pageUrl, ENT_QUOTES, 'UTF-8') ?>">
+    <meta property="og:title" content="<?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?>">
+    <meta property="og:description" content="<?= htmlspecialchars($pageDesc, ENT_QUOTES, 'UTF-8') ?>">
+    <meta property="og:type" content="<?= $currentPost ? 'article' : 'website' ?>">
+    <meta property="og:url" content="<?= htmlspecialchars($pageUrl, ENT_QUOTES, 'UTF-8') ?>">
     <link rel="alternate" type="application/rss+xml" title="<?= htmlspecialchars($blogName, ENT_QUOTES, 'UTF-8') ?>" href="?feed=rss">
-    <link rel="icon" href="<?= htmlspecialchars($blogFavicon, ENT_QUOTES, 'UTF-8') ?>" type="image/x-icon">
+    <?php if ($showFavicon): ?><link rel="icon" href="<?= htmlspecialchars($blogFavicon, ENT_QUOTES, 'UTF-8') ?>"><?php endif; ?>
 </head>
 <body>
     <div class="container">
