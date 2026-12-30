@@ -40,7 +40,7 @@
             <a href="#" id="search-toggle">Search</a>
             <div class="search-container">
                 <form action="" method="get">
-                    <input type="text" name="s" class="search-input" placeholder="Search entries..."
+                    <input type="text" name="s" class="search-input" aria-label="Search posts" placeholder="Search entries..."
                            value="<?= htmlspecialchars($searchQuery ?? '', ENT_QUOTES, 'UTF-8') ?>">
                 </form>
             </div>

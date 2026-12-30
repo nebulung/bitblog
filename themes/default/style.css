@@ -2,6 +2,7 @@
    Sans only. No colored one-side borders (glass light is a border effect,
    brightest on the left where glass meets the spine). */
 :root{
+  color-scheme:dark;
   --bg:#171a1b; --hull:#1e2224; --hull2:#24292c;
   --glass:#1a2b22; --glass2:#1e3328;
   --ink:#e6e2d5; --muted:#9aa79e;
@@ -29,9 +30,9 @@ nav.menu-items>a{color:var(--ink);letter-spacing:.14em;
 .search-container.active{display:block}
 .search-input{background:var(--glass);color:var(--ink);
   border:1px solid var(--green-dim);  padding:.45rem .7rem;border-radius:3px}
-.layout{display:grid;grid-template-columns:1fr 300px;gap:1.2rem;
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:1.2rem;
   align-items:start}
-@media(max-width:820px){.layout{grid-template-columns:1fr}}
+@media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}}
 .post{background:linear-gradient(180deg,var(--glass2),var(--glass));
   border:1px solid var(--green-dim);  border-radius:4px;padding:1.3rem 1.4rem;margin-bottom:1.2rem;
   box-shadow:0 2px 6px rgba(0,0,0,.35)}
@@ -66,10 +67,18 @@ aside .when{color:var(--muted);font-size:.82rem;margin-right:.5rem}
   font-size:.88rem}
 .post-nav{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;margin-bottom:1.2rem}
 .post-nav .newer{margin-left:auto;text-align:right}
-.pagination{display:flex;gap:.5rem;justify-content:center;margin:1.2rem 0}
+.pagination{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:1.2rem 0}
 .pagination a{border:1px solid var(--line);padding:.3rem .7rem;
   border-radius:3px;color:var(--ink);background:var(--hull)}
 .pagination a.active{border-color:var(--green);color:var(--green-bright)}
 footer{color:var(--muted);font-size:.88rem;text-align:center;
   padding:1.2rem 0;border-top:1px solid var(--line)}
 ::selection{background:var(--green-dim);color:#fff}
+/* Long words and links wrap; wide tables scroll inside the post. */
+.post{overflow-wrap:break-word}
+.post-content table{display:block;width:max-content;max-width:100%;
+  overflow-x:auto;border-collapse:collapse;margin:1.2rem 0}
+.post-content th,.post-content td{border:1px solid var(--green-dim);
+  padding:.4rem .75rem;text-align:left;vertical-align:top}
+.post-content th{background:rgba(0,0,0,.25)}
+:focus-visible{outline:2px solid var(--green-bright);outline-offset:2px}

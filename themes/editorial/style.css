@@ -1,5 +1,5 @@
 /* bitblog theme: Editorial — dark, serif, rust accent. */
-:root{--bg:#141110;--panel:#1b1715;--ink:#ece4d4;--muted:#a89a86;
+:root{color-scheme:dark;--bg:#141110;--panel:#1b1715;--ink:#ece4d4;--muted:#a89a86;
 --rust:#d97a4a;--line:#332b26}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);
@@ -11,7 +11,7 @@ a:hover{text-decoration:underline}
  border-bottom:1px solid var(--line)}
 .masthead .dateline{color:var(--muted);letter-spacing:.22em;
  font-size:.78rem;text-transform:uppercase}
-.site-title{font-size:4rem;margin:.4rem 0 .2rem;font-weight:400}
+.site-title{font-size:clamp(2.4rem,11vw,4rem);line-height:1.15;margin:.4rem 0 .2rem;font-weight:400}
 .site-title a{color:var(--ink)}
 .tagline{font-style:italic;color:var(--muted)}
 nav.menu-items{display:flex;gap:2rem;justify-content:center;
@@ -23,6 +23,7 @@ nav.menu-items>a{color:var(--ink);letter-spacing:.2em;
 .search-input{background:var(--panel);color:var(--ink);
  border:1px solid var(--line);padding:.5rem .8rem;border-radius:3px;
  font-family:Georgia,serif}
+main{max-width:42rem;margin:0 auto}
 .post{padding:2rem 0;border-bottom:1px solid var(--line)}
 .post .kicker{color:var(--rust);letter-spacing:.22em;font-size:.78rem;
  text-transform:uppercase;font-family:system-ui,sans-serif}
@@ -50,7 +51,7 @@ hr{border:none;border-top:1px solid var(--line)}
 .post-nav{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;padding:1.2rem 0;
  border-bottom:1px solid var(--line)}
 .post-nav .newer{margin-left:auto;text-align:right}
-.pagination{display:flex;gap:.5rem;justify-content:center;margin:1.6rem 0;
+.pagination{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:1.6rem 0;
  font-family:system-ui,sans-serif}
 .pagination a{border:1px solid var(--line);padding:.3rem .7rem;
  border-radius:3px;color:var(--ink)}
@@ -58,3 +59,11 @@ hr{border:none;border-top:1px solid var(--line)}
 footer{text-align:center;color:var(--muted);font-size:.9rem;
  padding-top:1.4rem}
 ::selection{background:var(--rust);color:#141110}
+/* Long words and links wrap; wide tables scroll inside the post. */
+.post{overflow-wrap:break-word}
+.post-content table{display:block;width:max-content;max-width:100%;
+  overflow-x:auto;border-collapse:collapse;margin:1.2rem 0}
+.post-content th,.post-content td{border:1px solid var(--line);
+  padding:.4rem .75rem;text-align:left;vertical-align:top}
+.post-content th{background:var(--panel)}
+:focus-visible{outline:2px solid var(--rust);outline-offset:2px}

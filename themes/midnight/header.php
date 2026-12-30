@@ -27,6 +27,7 @@
     <div class="container">
         <header>
          <h1 class="site-title"><a href="./"><?= htmlspecialchars($blogName, ENT_QUOTES, 'UTF-8') ?></a></h1>
+         <div class="tagline"><?= htmlspecialchars($blogDescription, ENT_QUOTES, 'UTF-8') ?></div>
          <nav class="menu-items">
             <a href="./">Home</a>
             <a href="?archive">Archive</a>
@@ -37,7 +38,7 @@
             <a href="#" id="search-toggle">Search</a>
             <div class="search-container">
                 <form action="" method="get">
-                    <input type="text" name="s" class="search-input" placeholder="Search posts..." 
+                    <input type="text" name="s" class="search-input" aria-label="Search posts" placeholder="Search posts..." 
                            value="<?= htmlspecialchars($searchQuery ?? '', ENT_QUOTES, 'UTF-8') ?>">
                 </form>
             </div>
