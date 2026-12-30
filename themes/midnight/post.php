@@ -1,6 +1,7 @@
 <?php
 // One post. Variables: $post (title, date, timestamp, content, slug, tags),
-// $single (true on the post's own page), $parsedown.
+// $single (true on the post's own page), $parsedown,
+// $olderPost and $newerPost (neighbouring posts, null at either end).
 ?>
 <div class="post">
     <div class="post-title"><h2><?php if (!$single): ?><a href="?post=<?= urlencode($post['slug']) ?>"><?php endif; ?><?= htmlspecialchars($post['title'], ENT_QUOTES, 'UTF-8') ?><?php if (!$single): ?></a><?php endif; ?></h2></div>
@@ -18,3 +19,11 @@
     </div>
     <?php if ($single): ?><a href="./">← Back</a><?php endif; ?>
 </div>
+<?php if ($single && ($olderPost || $newerPost)): ?>
+<nav class="post-nav" aria-label="More posts">
+    <?php if ($olderPost): ?><a class="older" rel="prev" href="?post=<?= urlencode($olderPost['slug']) ?>">← <?= htmlspecialchars($olderPost['title'], ENT_QUOTES, 'UTF-8') ?></a><?php endif; ?>
+
+    <?php if ($newerPost): ?><a class="newer" rel="next" href="?post=<?= urlencode($newerPost['slug']) ?>"><?= htmlspecialchars($newerPost['title'], ENT_QUOTES, 'UTF-8') ?> →</a><?php endif; ?>
+
+</nav>
+<?php endif; ?>

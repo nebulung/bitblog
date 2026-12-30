@@ -1,0 +1,4 @@
+# Raw files would show drafts and scheduled posts to anyone who guesses the name
+<FilesMatch "\.md$">
+    Require all denied
+</FilesMatch>

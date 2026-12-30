@@ -1,11 +1,11 @@
 <?php
 // Page foot. Variables: $blogName, $displayPages, $currentPage,
-// $searchQuery, $selectedTag, $selectedPost, $cspNonce, $sitePosts, $blogDescription.
+// $searchQuery, $selectedTag, $showPagination, $cspNonce, $sitePosts, $blogDescription.
 ?>
         </main>
         <?php require __DIR__ . '/sidebar.php'; ?>
         </div>
-        <?php if (!$selectedPost && !isset($_GET['archive'])): ?>
+        <?php if ($showPagination): ?>
         <div class="pagination">
         <?php foreach ($displayPages as $p): ?>
             <?php if ($p === '...'): ?>

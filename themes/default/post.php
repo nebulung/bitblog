@@ -1,6 +1,7 @@
 <?php
 // One post. Variables: $post (title, date, timestamp, content, slug, tags),
-// $single (true on the post's own page), $parsedown.
+// $single (true on the post's own page), $parsedown,
+// $olderPost and $newerPost (neighbouring posts, null at either end).
 $readMin = max(1, (int) round(str_word_count($post['content']) / 200));
 ?>
 <article class="post">
@@ -20,3 +21,11 @@ $readMin = max(1, (int) round(str_word_count($post['content']) / 200));
     </div>
     <?php if ($single): ?><p><a href="./">← Back</a></p><?php endif; ?>
 </article>
+<?php if ($single && ($olderPost || $newerPost)): ?>
+<nav class="post-nav" aria-label="More posts">
+    <?php if ($olderPost): ?><a class="older" rel="prev" href="?post=<?= urlencode($olderPost['slug']) ?>">← <?= htmlspecialchars($olderPost['title'], ENT_QUOTES, 'UTF-8') ?></a><?php endif; ?>
+
+    <?php if ($newerPost): ?><a class="newer" rel="next" href="?post=<?= urlencode($newerPost['slug']) ?>"><?= htmlspecialchars($newerPost['title'], ENT_QUOTES, 'UTF-8') ?> →</a><?php endif; ?>
+
+</nav>
+<?php endif; ?>

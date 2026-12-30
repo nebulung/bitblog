@@ -64,6 +64,8 @@ aside .when{color:var(--muted);font-size:.82rem;margin-right:.5rem}
 .tagcloud a{border:1px solid var(--green-dim);border-radius:3px;
   padding:.1rem .5rem;margin:0 .3rem .4rem 0;display:inline-block;
   font-size:.88rem}
+.post-nav{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;margin-bottom:1.2rem}
+.post-nav .newer{margin-left:auto;text-align:right}
 .pagination{display:flex;gap:.5rem;justify-content:center;margin:1.2rem 0}
 .pagination a{border:1px solid var(--line);padding:.3rem .7rem;
   border-radius:3px;color:var(--ink);background:var(--hull)}

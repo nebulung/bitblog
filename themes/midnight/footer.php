@@ -1,9 +1,9 @@
 <?php
 // Page foot. Variables: $blogName, $displayPages, $currentPage,
-// $searchQuery, $selectedTag, $selectedPost, $cspNonce.
+// $searchQuery, $selectedTag, $showPagination, $cspNonce.
 ?>
         </main>
-        <?php if (!$selectedPost && !isset($_GET['archive'])): ?>
+        <?php if ($showPagination): ?>
         <div class="pagination">
         <?php foreach ($displayPages as $p): ?>
             <?php if ($p === '...'): ?>

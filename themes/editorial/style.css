@@ -47,6 +47,9 @@ blockquote{margin:1.2rem 0;padding:.4rem 1.2rem;font-style:italic;
  font-size:1.2rem;color:var(--ink);border-top:1px solid var(--line);
  border-bottom:1px solid var(--line)}
 hr{border:none;border-top:1px solid var(--line)}
+.post-nav{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;padding:1.2rem 0;
+ border-bottom:1px solid var(--line)}
+.post-nav .newer{margin-left:auto;text-align:right}
 .pagination{display:flex;gap:.5rem;justify-content:center;margin:1.6rem 0;
  font-family:system-ui,sans-serif}
 .pagination a{border:1px solid var(--line);padding:.3rem .7rem;

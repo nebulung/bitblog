@@ -30,6 +30,10 @@ header{text-align:center;border-bottom:1px solid var(--line);padding-bottom:20px
 .post li{margin:6px 0}
 .post li a{color:var(--text);text-decoration:none}
 .post li a:hover{color:var(--link)}
+.post-nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:22px}
+.post-nav a{color:var(--link);text-decoration:none}
+.post-nav a:hover{color:var(--heading)}
+.post-nav .newer{margin-left:auto;text-align:right}
 .pagination{text-align:center;margin:26px 0}
 .pagination a{color:var(--muted);text-decoration:none;margin:0 4px;padding:4px 10px;border:1px solid var(--line);border-radius:4px}
 .pagination a.active{color:var(--heading);border-color:var(--link)}

@@ -1,7 +1,8 @@
 <?php
 // Page head + site header. Variables: $blogName, $blogDescription,
 // $blogUrl, $blogFavicon, $showFavicon, $selectedPost, $allPosts, $searchQuery, $theme,
-// $pageTitle, $pageDesc, $pageUrl, $currentPost (null unless showing a post).
+// $pageTitle, $pageDesc, $pageUrl, $currentPost (null unless showing a post),
+// $pageImage ('' if none), $sitePages (static pages for the menu).
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -16,6 +17,9 @@
     <meta property="og:description" content="<?= htmlspecialchars($pageDesc, ENT_QUOTES, 'UTF-8') ?>">
     <meta property="og:type" content="<?= $currentPost ? 'article' : 'website' ?>">
     <meta property="og:url" content="<?= htmlspecialchars($pageUrl, ENT_QUOTES, 'UTF-8') ?>">
+    <?php if ($pageImage !== ''): ?><meta property="og:image" content="<?= htmlspecialchars($pageImage, ENT_QUOTES, 'UTF-8') ?>">
+    <meta name="twitter:card" content="summary_large_image"><?php endif; ?>
+
     <link rel="alternate" type="application/rss+xml" title="<?= htmlspecialchars($blogName, ENT_QUOTES, 'UTF-8') ?>" href="?feed=rss">
     <?php if ($showFavicon): ?><link rel="icon" href="<?= htmlspecialchars($blogFavicon, ENT_QUOTES, 'UTF-8') ?>"><?php endif; ?>
 </head>
@@ -26,6 +30,9 @@
          <nav class="menu-items">
             <a href="./">Home</a>
             <a href="?archive">Archive</a>
+            <?php foreach ($sitePages as $p): ?>
+            <a href="?p=<?= urlencode($p['slug']) ?>"><?= htmlspecialchars($p['title'], ENT_QUOTES, 'UTF-8') ?></a>
+            <?php endforeach; ?>
             <a href="?feed=rss">RSS</a>
             <a href="#" id="search-toggle">Search</a>
             <div class="search-container">

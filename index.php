@@ -9,12 +9,16 @@ $blogName = "My Blog";
 $blogDescription = "A blog about nothing";
 $blogFavicon = "favicon.ico";
 $blogUrl = "";        // e.g. "https://example.com"; worked out per request if empty
+$blogImage = "";      // image for link previews when a post has none
+$timezone = "";       // e.g. "Europe/London"; the server's own if empty
 $allowHtml = false;   // true only if you are the sole, trusted author
 $theme = "default";   // folder under themes/
 if (is_file(__DIR__ . '/config.php')) {
     require __DIR__ . '/config.php';
 }
+if ($timezone !== '') { date_default_timezone_set($timezone); }
 $postsDir = __DIR__ . '/posts/';
+$pagesDir = __DIR__ . '/pages/';
 $themeDir = __DIR__ . '/themes/' . basename($theme) . '/';
 if (!is_file($themeDir . 'header.php')) { $themeDir = __DIR__ . '/themes/default/'; }
 $parsedown = new Parsedown();
@@ -28,18 +32,18 @@ header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: SAMEORIGIN');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 
-function getPosts() {
-    global $postsDir;
-    $posts = [];
-    $files = glob($postsDir.'*.md');
+// Reads every Markdown file in a folder, leaving out drafts.
+function readMarkdownDir($dir) {
+    $entries = [];
+    $files = glob($dir . '*.md') ?: [];
     
-    $postsReal = realpath($postsDir);
+    $dirReal = realpath($dir);
     foreach ($files as $file) {
-        // Skip symlinks and anything resolving outside the posts directory,
+        // Skip symlinks and anything resolving outside the folder,
         // and cap file size so one huge post cannot exhaust memory.
         if (is_link($file)) continue;
         $real = realpath($file);
-        if ($real === false || $postsReal === false || strpos($real, $postsReal) !== 0) continue;
+        if ($real === false || $dirReal === false || strpos($real, $dirReal) !== 0) continue;
         if (filesize($file) > 1048576) continue;
         $content = file_get_contents($file);
         if ($content === false) continue;
@@ -60,13 +64,28 @@ function getPosts() {
             $content = $matches[2];
         }
         
+        // Anything but a clear "no" hides the file, so a typo never publishes a draft
+        $draft = strtolower(array_change_key_case($frontMatter)['draft'] ?? '');
+        if (!in_array($draft, ['', 'false', 'no', 'off', '0'], true)) continue;
+
+        $entries[] = ['slug' => $slug, 'meta' => $frontMatter, 'content' => $content];
+    }
+    return $entries;
+}
+
+function getPosts() {
+    global $postsDir;
+    $posts = [];
+    foreach (readMarkdownDir($postsDir) as $entry) {
+        $frontMatter = $entry['meta'];
+
         // Validate required fields
         if (!isset($frontMatter['title']) || !isset($frontMatter['date'])) {
             continue;
         }
         
         $timestamp = strtotime($frontMatter['date']);
-        // Posts dated in the future stay hidden until that date
+        // Posts dated in the future stay hidden until that date and time
         if ($timestamp === false || $timestamp > time()) {
             continue;
         }
@@ -75,8 +94,9 @@ function getPosts() {
             'title' => $frontMatter['title'],
             'date' => date('F j, Y', $timestamp),
             'timestamp' => $timestamp,
-            'content' => $content, // keeps <!--more-->; themes cut the excerpt there
-            'slug' => $slug,
+            'content' => $entry['content'], // keeps <!--more-->; themes cut the excerpt there
+            'slug' => $entry['slug'],
+            'image' => $frontMatter['image'] ?? '',
             'tags' => isset($frontMatter['tags'])
                 ? array_filter(array_map('trim', explode(',', $frontMatter['tags'])))
                 : []
@@ -91,6 +111,27 @@ function getPosts() {
     return $posts;
 }
 
+// Static pages such as About: a title and content, no date or tags.
+function getPages() {
+    global $pagesDir;
+    $pages = [];
+    foreach (readMarkdownDir($pagesDir) as $entry) {
+        if (!isset($entry['meta']['title'])) continue;
+        $pages[] = [
+            'title' => $entry['meta']['title'],
+            'content' => $entry['content'],
+            'slug' => $entry['slug'],
+            'image' => $entry['meta']['image'] ?? '',
+            'order' => (int) ($entry['meta']['order'] ?? PHP_INT_MAX)
+        ];
+    }
+    // Numbered pages first, then the rest by title
+    usort($pages, function($a, $b) {
+        return [$a['order'], $a['title']] <=> [$b['order'], $b['title']];
+    });
+    return $pages;
+}
+
 function lowercase($text) {
     return function_exists('mb_strtolower') ? mb_strtolower($text, 'UTF-8') : strtolower($text);
 }
@@ -103,6 +144,18 @@ function describePost($post) {
     $text = trim(preg_replace('/\s+/', ' ', $text));
     // The u flag cuts between characters, never inside one
     return preg_match('/^.{0,160}/us', $text, $m) ? trim($m[0]) : '';
+}
+
+// Full address of an image named in front matter or config, or '' if unusable.
+function imageUrl($image) {
+    global $blogUrl;
+    $image = str_replace(' ', '%20', trim($image));
+    if ($image === '' || preg_match('#^https?://#i', $image)) return $image;
+    if (strpos($image, '//') === 0) return 'https:' . $image;
+    if (preg_match('#^[a-z][a-z0-9+.-]*:#i', $image)) return '';
+    // A leading slash means the top of the site, not the blog's own folder
+    if ($image[0] === '/') return preg_replace('#^(https?://[^/]+).*#i', '$1', $blogUrl) . $image;
+    return $blogUrl . '/' . preg_replace('#^\./#', '', $image);
 }
 
 // Blog address taken from the request, used when $blogUrl is not set.
@@ -134,16 +187,33 @@ $selectedPost = isset($_GET['post']) && is_string($_GET['post']) && $_GET['post'
     ? basename($_GET['post'])
     : null;
 
+$selectedPage = $selectedPost === null && isset($_GET['p']) && is_string($_GET['p']) && $_GET['p'] !== ''
+    ? basename($_GET['p'])
+    : null;
+
 // Get posts or search results
 // $sitePosts is every published post; $allPosts is narrowed by search and tag
 $sitePosts = getPosts();
 $allPosts = $sitePosts;
+$sitePages = getPages();
 $currentPost = null;
+$olderPost = null; // neighbours of $currentPost, for the previous/next links
+$newerPost = null;
+$staticPage = null;
 if ($selectedPost !== null) {
-    foreach ($sitePosts as $post) {
-        if ($post['slug'] === $selectedPost) $currentPost = $post;
+    foreach ($sitePosts as $i => $post) {
+        if ($post['slug'] !== $selectedPost) continue;
+        $currentPost = $post;
+        $newerPost = $sitePosts[$i - 1] ?? null;
+        $olderPost = $sitePosts[$i + 1] ?? null;
     }
     if ($currentPost === null) http_response_code(404);
+}
+if ($selectedPage !== null) {
+    foreach ($sitePages as $sitePage) {
+        if ($sitePage['slug'] === $selectedPage) $staticPage = $sitePage;
+    }
+    if ($staticPage === null) http_response_code(404);
 }
 if ($searchQuery) {
     $keywords = preg_split('/\s+/', $searchQuery);
@@ -177,6 +247,9 @@ if (isset($_GET['sitemap'])) {
     foreach ($allPosts as $post) {
         echo '<url><loc>' . htmlspecialchars($base . '/?post=' . urlencode($post['slug']), ENT_XML1, 'UTF-8') . '</loc>';
         echo '<lastmod>' . date('Y-m-d', $post['timestamp']) . '</lastmod></url>';
+    }
+    foreach ($sitePages as $sitePage) {
+        echo '<url><loc>' . htmlspecialchars($base . '/?p=' . urlencode($sitePage['slug']), ENT_XML1, 'UTF-8') . '</loc></url>';
     }
     echo '</urlset>';
     exit;
@@ -212,6 +285,7 @@ $page = min($page, $totalPages);
 $posts = array_slice($allPosts, ($page-1)*$postsPerPage, $postsPerPage);
 
 $currentPage = $page;
+$showPagination = $selectedPost === null && $selectedPage === null && !isset($_GET['archive']);
 $displayPages = [];
 
 if ($totalPages > 0) {
@@ -267,9 +341,14 @@ if ($currentPost !== null) {
     $pageTitle = $currentPost['title'] . ' — ' . $blogName;
     $pageDesc = describePost($currentPost) ?: $blogDescription;
     $pageUrl = $blogUrl . '/?post=' . urlencode($currentPost['slug']);
-} elseif ($selectedPost !== null) {
+} elseif ($staticPage !== null) {
+    $pageTitle = $staticPage['title'] . ' — ' . $blogName;
+    $pageDesc = describePost($staticPage) ?: $blogDescription;
+    $pageUrl = $blogUrl . '/?p=' . urlencode($staticPage['slug']);
+} elseif ($selectedPost !== null || $selectedPage !== null) {
     $pageTitle = 'Not found — ' . $blogName;
 }
+$pageImage = imageUrl(($currentPost ?? $staticPage)['image'] ?? '') ?: imageUrl($blogImage);
 // Link the favicon only if it is there; URLs and absolute paths are trusted
 $showFavicon = $blogFavicon !== ''
     && (preg_match('#^(/|https?:|data:)#i', $blogFavicon) || is_file(__DIR__ . '/' . $blogFavicon));
@@ -282,7 +361,8 @@ function showMessage($title, $text) {
 
 // ---- Render -----------------------------------------------------
 // Templates are plain PHP in themes/<name>/: header.php, post.php,
-// archive.php, footer.php. Variables available to them are documented
+// archive.php, footer.php and, optionally, page.php for static pages
+// (the default theme's is used otherwise). Variables available to them are documented
 // at the top of each template file.
 require $themeDir . 'header.php';
 if (isset($_GET['archive'])) {
@@ -293,6 +373,10 @@ if (isset($_GET['archive'])) {
     require $themeDir . 'post.php';
 } elseif ($selectedPost !== null) {
     showMessage('Post not found', 'There is no post at this address.');
+} elseif ($staticPage !== null) {
+    require is_file($themeDir . 'page.php') ? $themeDir . 'page.php' : __DIR__ . '/themes/default/page.php';
+} elseif ($selectedPage !== null) {
+    showMessage('Page not found', 'There is no page at this address.');
 } elseif (!$posts && ($searchQuery || $selectedTag)) {
     showMessage('No posts found', 'Nothing matches ' . ($searchQuery ? '“' . $searchQuery . '”' : 'the tag “' . $selectedTag . '”') . '.');
 } elseif (!$posts) {
